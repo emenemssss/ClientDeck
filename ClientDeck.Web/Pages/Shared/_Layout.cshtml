@@ -1,0 +1,259 @@
+@inject ITenantConfig Tenant
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+    var isRequestPage = currentPage?.StartsWith("/Requests/", StringComparison.Ordinal) == true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @Tenant.BrandName</title>
+    <style>
+        :root {
+            --brand-primary: @Tenant.PrimaryColor;
+            --brand-accent: @Tenant.AccentColor;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            color: #0f172a;
+            background: #f8fafc;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        a { color: inherit; }
+        .app-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 248px minmax(0, 1fr);
+        }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            background: #ffffff;
+            padding: 24px 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 48px;
+            padding: 0 12px 24px;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+            font-weight: 750;
+        }
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--brand-primary);
+            background: var(--brand-primary);
+        }
+        .nav-list {
+            display: grid;
+            gap: 4px;
+            margin: 24px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .nav-list a {
+            display: block;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-decoration: none;
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .nav-list a.active {
+            border-color: var(--border);
+            background: #f1f5f9;
+            color: var(--brand-primary);
+        }
+        .sidebar-support {
+            margin-top: auto;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+            font-size: 13px;
+        }
+        .sidebar-support p { margin: 0 0 6px; color: #64748b; }
+        .sidebar-support a { color: var(--brand-accent); font-weight: 700; text-decoration: none; }
+        .main-area { min-width: 0; }
+        .topbar {
+            height: 73px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            border-bottom: 1px solid var(--border);
+            background: #ffffff;
+            padding: 0 40px;
+        }
+        .account {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #ffffff;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        main { max-width: 1120px; margin: 0 auto; padding: 40px; }
+        .page-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+        .eyebrow { margin: 0 0 6px; color: #64748b; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+        h1, h2, p { margin-top: 0; }
+        h1 { margin-bottom: 0; font-size: 32px; letter-spacing: -.03em; }
+        h2 { margin-bottom: 18px; font-size: 17px; }
+        .primary-button {
+            border: 1px solid var(--brand-accent);
+            border-radius: 6px;
+            background: var(--brand-accent);
+            color: #ffffff;
+            padding: 10px 14px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 750;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .metric-card, .panel {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #ffffff;
+        }
+        .metric-card { padding: 20px; }
+        .metric-card p { margin-bottom: 12px; color: #64748b; font-size: 13px; font-weight: 700; }
+        .metric-card strong { display: block; margin-bottom: 8px; font-size: 30px; }
+        .metric-card span { color: #64748b; font-size: 13px; }
+        .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+        .panel { padding: 24px; }
+        .panel-heading { display: flex; align-items: center; justify-content: space-between; }
+        .panel-heading a { color: var(--brand-accent); font-size: 13px; font-weight: 700; text-decoration: none; }
+        .table-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            padding: 16px 0;
+        }
+        .table-row strong { font-size: 14px; }
+        .table-row p { margin: 4px 0 0; color: #64748b; font-size: 13px; }
+        .status {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 8px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .support-panel p { color: #64748b; line-height: 1.6; }
+        .support-link { color: var(--brand-accent); font-size: 13px; font-weight: 700; text-decoration: none; }
+
+        @@media (max-width: 900px) {
+            .app-shell { grid-template-columns: 200px minmax(0, 1fr); }
+            .metrics { grid-template-columns: 1fr; }
+            .content-grid { grid-template-columns: 1fr; }
+        }
+        @@media (max-width: 680px) {
+            .app-shell { display: block; }
+            .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+            .nav-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sidebar-support { display: none; }
+            .topbar { height: 56px; padding: 0 20px; }
+            main { padding: 24px 20px; }
+            .page-heading { align-items: start; gap: 16px; }
+        }
+        .primary-button { display: inline-block; text-decoration: none; cursor: pointer; }
+        .request-form, .form-field, .request-status { display: grid; gap: 8px; }
+        .request-form { max-width: 640px; gap: 20px; }
+        .form-field label, .request-status label { font-weight: 700; }
+        .form-field input, .form-field textarea, .request-status select {
+            min-width: 0;
+            padding: 9px 12px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            color: inherit;
+            background: white;
+            font: inherit;
+        }
+        .form-field textarea { resize: vertical; }
+        .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .form-error { font-weight: 700; }
+        .request-list { padding: 0 24px; }
+        .request-entry {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 16px 24px;
+            padding: 20px 0;
+            overflow-wrap: anywhere;
+        }
+        .request-entry + .request-entry { border-top: 1px solid var(--border); }
+        .request-entry h2, .request-meta { margin-bottom: 6px; }
+        .request-meta { font-size: 13px; }
+        .request-description { margin-bottom: 0; white-space: pre-wrap; }
+        .request-status, .request-entry > .status { flex: none; }
+        .request-empty { margin: 0; padding: 24px 0; }
+        @@media (max-width: 900px) {
+            .request-entry { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span>@Tenant.BrandName</span>
+            </div>
+            <nav aria-label="Primary navigation">
+                <ul class="nav-list">
+                    <li><a class="@(currentPage == "/Index" ? "active" : null)" asp-page="/Index">Overview</a></li>
+                    <li><a href="#">Projects</a></li>
+                    <li><a href="#">Documents</a></li>
+                    @if (User.IsInRole("Client") || User.IsInRole("Admin"))
+                    {
+                        <li><a class="@(isRequestPage ? "active" : null)" asp-page="/Requests/Index">Requests</a></li>
+                    }
+                    <li><a href="#">Account</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-support">
+                <p>Need assistance?</p>
+                <a href="mailto:@Tenant.SupportEmail">Contact support</a>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form method="post" asp-page="/Account/Login" asp-page-handler="Logout">
+                        <button class="account" type="submit">Sign out</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="account" asp-page="/Account/Login">Sign in</a>
+                }
+            </header>
+            <main>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

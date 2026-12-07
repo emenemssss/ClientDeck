@@ -1,0 +1,60 @@
+@page
+@model ClientDeck.Web.Pages.IndexModel
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Overview</p>
+        <h1>Welcome back</h1>
+    </div>
+    @if (User.IsInRole("Client"))
+    {
+        <a class="primary-button" asp-page="/Requests/Create">New request</a>
+    }
+</div>
+
+<section class="metrics" aria-label="Account summary">
+    <article class="metric-card">
+        <p>Active projects</p>
+        <strong>4</strong>
+        <span>2 on track</span>
+    </article>
+    <article class="metric-card">
+        <p>Open requests</p>
+        <strong>7</strong>
+        <span>3 need review</span>
+    </article>
+    <article class="metric-card">
+        <p>Documents</p>
+        <strong>12</strong>
+        <span>Updated this month</span>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel">
+        <div class="panel-heading">
+            <h2>Recent projects</h2>
+            <a href="#">View all</a>
+        </div>
+        <div class="table-row">
+            <div>
+                <strong>Website refresh</strong>
+                <p>Discovery complete</p>
+            </div>
+            <span class="status">In progress</span>
+        </div>
+        <div class="table-row">
+            <div>
+                <strong>Brand system</strong>
+                <p>Design review</p>
+            </div>
+            <span class="status">In progress</span>
+        </div>
+    </article>
+
+    <aside class="panel support-panel">
+        <h2>Need help?</h2>
+        <p>Our support team is ready to answer your questions.</p>
+        <a class="support-link" href="mailto:@Model.SupportEmail">@Model.SupportEmail</a>
+    </aside>
+</section>

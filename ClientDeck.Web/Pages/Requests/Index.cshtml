@@ -1,0 +1,66 @@
+@page
+@model ClientDeck.Web.Pages.Requests.IndexModel
+@{
+    ViewData["Title"] = Model.IsAdmin ? "All service requests" : "My service requests";
+    var statuses = Html.GetEnumSelectList<ServiceRequestStatus>().ToList();
+}
+
+<div class="page-heading">
+    <h1>@ViewData["Title"]</h1>
+    @if (User.IsInRole("Client"))
+    {
+        <a class="primary-button" asp-page="./Create">New request</a>
+    }
+</div>
+
+@if (TempData["StatusMessage"] is string message)
+{
+    <p role="status">@message</p>
+}
+
+<section class="panel request-list" aria-label="Service requests">
+    @if (Model.Requests.Count == 0)
+    {
+        <p class="request-empty">No service requests yet.</p>
+    }
+    @foreach (var request in Model.Requests)
+    {
+        var statusValue = ((int)request.Status).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var statusLabel = statuses.Find(option => option.Value == statusValue)?.Text ?? request.Status.ToString();
+        var createdAt = DateTime.SpecifyKind(request.CreatedAt, DateTimeKind.Utc);
+
+        <article class="request-entry" aria-labelledby="request-@request.Id">
+            <div>
+                <h2 id="request-@request.Id">@request.Title</h2>
+                <p class="request-meta">
+                    <time datetime="@createdAt.ToString("O")">@createdAt.ToString("dd MMM yyyy, HH:mm") UTC</time>
+                    @if (Model.IsAdmin)
+                    {
+                        <span> · Client @request.ClientId</span>
+                    }
+                </p>
+                <p class="request-description">@request.Description</p>
+            </div>
+            @if (Model.IsAdmin)
+            {
+                <form method="post" asp-page-handler="UpdateStatus" class="request-status">
+                    <input type="hidden" name="id" value="@request.Id" />
+                    <label id="status-label-@request.Id" for="status-@request.Id">Status</label>
+                    <div class="form-actions">
+                        <select id="status-@request.Id" name="status" aria-labelledby="status-label-@request.Id request-@request.Id">
+                            @foreach (var option in statuses)
+                            {
+                                <option value="@option.Value" selected="@(option.Value == statusValue)">@option.Text</option>
+                            }
+                        </select>
+                        <button type="submit" class="primary-button">Update</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <span class="status">@statusLabel</span>
+            }
+        </article>
+    }
+</section>

@@ -1,2 +1,4 @@
 <Solution>
+  <Project Path="ClientDeck.Core/ClientDeck.Core.csproj" />
+  <Project Path="ClientDeck.Web/ClientDeck.Web.csproj" />
 </Solution>

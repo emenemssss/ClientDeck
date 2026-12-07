@@ -1,0 +1,20 @@
+{
+  "BrandName": "Northstar Client Portal",
+  "PrimaryColor": "#0f172a",
+  "AccentColor": "#2563eb",
+  "SupportEmail": "support@northstar.example",
+  "Faqs": [
+    {
+      "Question": "How do I update my project details?",
+      "Answer": "Open the Projects page and select the project you need to update."
+    },
+    {
+      "Question": "Where can I download shared documents?",
+      "Answer": "Documents are available from the Documents page for your account."
+    },
+    {
+      "Question": "How do I contact the support team?",
+      "Answer": "Use the support email in the sidebar or the Help page."
+    }
+  ]
+}
