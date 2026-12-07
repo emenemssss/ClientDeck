@@ -11,6 +11,11 @@ builder.Configuration
 
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<ServiceRequestService>();
+builder.Services.AddScoped<ClientDocumentService>();
+builder.Services.AddHttpClient<IAiConciergeService, OpenAiConciergeService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 builder.Services.AddTenantConfig(builder.Configuration);
 
 var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "SQLite";

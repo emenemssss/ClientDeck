@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Private document vault storage
+/ClientDeck.Web/App_Data/uploads/

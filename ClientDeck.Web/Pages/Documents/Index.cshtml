@@ -1,0 +1,66 @@
+@page
+@model ClientDeck.Web.Pages.Documents.IndexModel
+@{
+    ViewData["Title"] = "Document vault";
+}
+
+<div class="page-heading"><h1>Document vault</h1></div>
+
+@if (Model.IsAdmin)
+{
+    if (TempData["UploadMessage"] is string message)
+    {
+        <p role="status">@message</p>
+    }
+
+    <section class="panel request-form" aria-labelledby="upload-heading">
+        <h2 id="upload-heading">Upload a document</h2>
+        @if (Model.Clients.Count == 0)
+        {
+            <p>There are no client accounts available for document assignment.</p>
+        }
+        else
+        {
+            <form method="post" enctype="multipart/form-data" asp-page-handler="Upload" class="request-form">
+                <div asp-validation-summary="ModelOnly" class="form-error"></div>
+                <div class="form-field">
+                    <label asp-for="ClientId"></label>
+                    <select asp-for="ClientId" asp-items="Model.Clients" required>
+                        <option value="">Select a client</option>
+                    </select>
+                    <span asp-validation-for="ClientId" class="form-error"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="UploadFile"></label>
+                    <input asp-for="UploadFile" type="file" aria-describedby="file-limit" required />
+                    <small id="file-limit">Maximum size 20 MB</small>
+                    <span asp-validation-for="UploadFile" class="form-error"></span>
+                </div>
+                <div><button type="submit" class="primary-button">Upload document</button></div>
+            </form>
+        }
+    </section>
+}
+@if (Model.IsClient)
+{
+    <section class="panel request-list" aria-label="Assigned documents">
+        @if (Model.Documents.Count == 0)
+        {
+            <p class="request-empty">No documents have been shared with you yet.</p>
+        }
+        @foreach (var document in Model.Documents)
+        {
+            var uploadedAt = DateTime.SpecifyKind(document.UploadedAt, DateTimeKind.Utc);
+            <article class="request-entry" aria-labelledby="document-@document.Id">
+                <div>
+                    <h2 id="document-@document.Id">@document.FileName</h2>
+                    <p class="request-meta">
+                        Uploaded <time datetime="@uploadedAt.ToString("O")">@uploadedAt.ToString("dd MMM yyyy, HH:mm") UTC</time>
+                    </p>
+                </div>
+                <a class="primary-button" asp-page-handler="Download" asp-route-id="@document.Id"
+                   aria-label="Download @document.FileName">Download</a>
+            </article>
+        }
+    </section>
+}

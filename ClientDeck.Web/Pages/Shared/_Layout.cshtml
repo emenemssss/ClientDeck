@@ -1,6 +1,7 @@
 @inject ITenantConfig Tenant
 @{
     var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+    var isDocumentPage = currentPage == "/Documents/Index";
     var isRequestPage = currentPage?.StartsWith("/Requests/", StringComparison.Ordinal) == true;
 }
 <!DOCTYPE html>
@@ -9,6 +10,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - @Tenant.BrandName</title>
+    <link rel="stylesheet" href="~/css/portal-features.css" asp-append-version="true" />
     <style>
         :root {
             --brand-primary: @Tenant.PrimaryColor;
@@ -222,7 +224,10 @@
                 <ul class="nav-list">
                     <li><a class="@(currentPage == "/Index" ? "active" : null)" asp-page="/Index">Overview</a></li>
                     <li><a href="#">Projects</a></li>
-                    <li><a href="#">Documents</a></li>
+                    @if (User.IsInRole("Client") || User.IsInRole("Admin"))
+                    {
+                        <li><a class="@(isDocumentPage ? "active" : null)" asp-page="/Documents/Index">Documents</a></li>
+                    }
                     @if (User.IsInRole("Client") || User.IsInRole("Admin"))
                     {
                         <li><a class="@(isRequestPage ? "active" : null)" asp-page="/Requests/Index">Requests</a></li>
@@ -240,6 +245,8 @@
             <header class="topbar">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
+                    <button class="account" id="concierge-open" type="button" aria-haspopup="dialog"
+                            aria-controls="concierge-drawer">Ask the concierge</button>
                     <form method="post" asp-page="/Account/Login" asp-page-handler="Logout">
                         <button class="account" type="submit">Sign out</button>
                     </form>
@@ -254,6 +261,27 @@
             </main>
         </div>
     </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <dialog id="concierge-drawer" class="concierge-drawer" aria-labelledby="concierge-title">
+            <div class="concierge-heading">
+                <h2 id="concierge-title">Concierge</h2>
+                <form method="dialog"><button class="account" type="submit">Close</button></form>
+            </div>
+            <div class="concierge-thread" id="concierge-thread" role="log" aria-label="Conversation"></div>
+            <form method="post" asp-page="/Concierge" id="concierge-form" class="concierge-form">
+                <label for="concierge-question">Ask about @Tenant.BrandName</label>
+                <textarea id="concierge-question" name="question" rows="3" maxlength="1000" required autofocus
+                          aria-describedby="concierge-scope"></textarea>
+                <small id="concierge-scope">Ask about the portal FAQs. Support is available at <a href="mailto:@Tenant.SupportEmail">@Tenant.SupportEmail</a>.</small>
+                <div class="form-actions">
+                    <button class="primary-button" type="submit">Send</button>
+                    <span id="concierge-status" role="status"></span>
+                </div>
+            </form>
+        </dialog>
+        <script src="~/js/concierge.js" asp-append-version="true" defer></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

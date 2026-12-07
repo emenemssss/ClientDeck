@@ -12,9 +12,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
 
+    public DbSet<ClientDocument> ClientDocuments => Set<ClientDocument>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<ClientDocument>()
+            .HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(document => document.ClientId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<ServiceRequest>()
             .HasOne<ApplicationUser>()
